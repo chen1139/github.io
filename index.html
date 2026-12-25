@@ -241,7 +241,6 @@ function calcPreview(){
   const h=parseFloat(document.getElementById('f_hours').value)||0;
   document.getElementById('preview').textContent=calcPts(h,imgStore.length);
 }
-// 绑定事件（放在最后）
 document.getElementById('f_img').addEventListener('change', function(e){
   handleImgs(e.target.files);
 });
