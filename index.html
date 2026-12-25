@@ -135,10 +135,14 @@
     <div style="font-weight:bold;margin-bottom:10rpx;">志愿者身份</div>
     <div id="idBox"></div>
   </div>
+<div class="sync-tip">管理员审核通过后，会通过微信发给你一个 .json 文件，点下面的导入选择该文件即可激活认证。</div>
   <div class="card">
-    <div class="btn gray" onclick="clearMe()">清空本机数据</div>
-    <div class="muted" style="margin-top:16rpx;text-align:center;">
-    </div>
+    <div class="btn gray" onclick="document.getElementById('importFile').click()">📥 导入数据</div>
+    <input type="file" id="importFile" accept="application/json" style="display:none" onchange="handleImport(this.files[0])">
+    <div class="btn gray" onclick="exportData()" style="margin-top:10px;">📤 导出本机数据</div>
+    <div class="btn gray" onclick="exportApproved()" style="margin-top:10px;">📤 导出审核结果（仅通过的）</div>
+    <div class="btn gray" onclick="clearMe()" style="margin-top:10px;">清空本机数据</div>
+    <div class="muted" style="margin-top:16px;text-align:center;"></div>
   </div>
 </div>
 
