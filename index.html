@@ -213,7 +213,7 @@ function handleImgs(files){
   let done=0;const arr=[];
   [...files].slice(0,9).forEach(f=>{
     const r=new FileReader();
-    r.onload=e=>{compress(e.target.result,d=>{arr.push(d);done++;if(done===[...files].length){imgStore=imgStore.concat(arr).slice(0,9);renderImgs();calcPreview();}});};
+    r.onload=e=>{compress(e.target.result,d=>{arr.push(d);done++;if(done===[...files].slice(0,9).length){imgStore=imgStore.concat(arr).slice(0,9);renderImgs();calcPreview();}});};
     r.readAsDataURL(f);
   });
 }
@@ -231,9 +231,9 @@ function renderImgs(){
   const box=document.getElementById('imgBox');
   box.querySelectorAll('.im').forEach(n=>n.remove());
   imgStore.forEach((src,i)=>{
-    const w=document.createElement('div');w.className='im';w.style.position='relative';
-    w.innerHTML=`<img src="${src}" class="thumb" style="width:80px;height:80px;object-fit:cover;border-radius:6px;"><span onclick="delImg(${i})" style="position:absolute;top:-8px;right:-8px;background:#e64340;color:#fff;width:20px;height:20px;border-radius:50%;font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;">×</span>`;
-    box.insertBefore(w,box.firstChild);
+    const w=document.createElement('div');w.className='im';w.style.cssText='position:relative;display:inline-block;margin:5px;';
+    w.innerHTML=`<img src="${src}" style="width:80px;height:80px;object-fit:cover;border-radius:6px;"><span onclick="delImg(${i})" style="position:absolute;top:-8px;right:-8px;background:#e64340;color:#fff;width:20px;height:20px;border-radius:50%;font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:10;">×</span>`;
+    box.appendChild(w);
   });
 }
 function delImg(i){imgStore.splice(i,1);renderImgs();calcPreview();}
@@ -241,7 +241,10 @@ function calcPreview(){
   const h=parseFloat(document.getElementById('f_hours').value)||0;
   document.getElementById('preview').textContent=calcPts(h,imgStore.length);
 }
-
+// 绑定事件（放在最后）
+document.getElementById('f_img').addEventListener('change', function(e){
+  handleImgs(e.target.files);
+});
 /* ============ 提交记录 ============ */
 function submitRecord(){
   if(DB.me.role!=='volunteer'){alert('请先申请成为志愿者');showApply();return;}
