@@ -3,314 +3,457 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>志愿者积分系统</title>
+<title>志愿积分</title>
 <style>
-  :root { --main: #07c160; --bg: #f5f6f7; --card: #fff; --text: #333; --muted: #888; --border: #eee; }
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); padding-bottom: 70px; }
-  .nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: var(--card); border-top: 1px solid var(--border); z-index: 99; }
-  .nav div { flex: 1; text-align: center; padding: 12px 0; font-size: 14px; color: var(--muted); }
-  .nav div.active { color: var(--main); font-weight: bold; }
-  .page { display: none; padding: 15px; } .page.active { display: block; }
-  .card { background: var(--card); border-radius: 8px; padding: 15px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
-  .btn { background: var(--main); color: #fff; text-align: center; padding: 12px; border-radius: 6px; margin-top: 10px; cursor: pointer; font-size: 16px; }
-  .btn:active { opacity: 0.8; }
-  .btn-secondary { background: #f0f0f0; color: #333; }
-  .btn-danger { background: #ff4d4f; color: #fff; }
-  input, textarea, select { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; font-size: 14px; }
-  .muted { color: var(--muted); font-size: 13px; }
-  .flex-btw { display: flex; justify-content: space-between; align-items: center; }
-  .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; margin-left: 5px; }
-  .tag-pending { background: #fff3cd; color: #d48806; }
-  .tag-pass { background: #d9f7be; color: #52c41a; }
-  .tag-reject { background: #ffccc7; color: #ff4d4f; }
-  .export-box { white-space: pre-wrap; word-break: break-all; background: #f8f8f8; padding: 10px; border-radius: 4px; font-size: 12px; max-height: 200px; overflow-y: auto; }
-  h3 { margin: 0 0 10px; font-size: 18px; }
-  .header-bar { background: var(--main); color: #fff; padding: 20px 15px; border-radius: 0 0 10px 10px; margin-bottom: 15px; }
+  • { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+  :root{ --g:#07c160; --r:#e64340; --o:#ff9800; --bg:#f4f5f7; }
+  body { font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:#222; padding-bottom:120rpx; font-size:28rpx; }
+  .wrap{max-width:750rpx;margin:0 auto;}
+  .page{display:none;}
+  .page.on{display:block;}
+  /* 顶栏 */
+  .bar{background:var(--g);color:#fff;padding:30rpx;text-align:center;font-size:34rpx;font-weight:bold;position:sticky;top:0;z-index:10;}
+  .card{background:#fff;border-radius:20rpx;padding:30rpx;margin:24rpx;box-shadow:0 4rpx 16rpx rgba(0,0,0,.06);}
+  input,textarea,select{width:100%;border:1rpx solid #e0e0e0;border-radius:12rpx;padding:22rpx;margin:14rpx 0;font-size:28rpx;background:#fafafa;}
+  textarea{height:140rpx;resize:none;}
+  .btn{background:var(--g);color:#fff;text-align:center;padding:24rpx;border-radius:12rpx;margin-top:20rpx;font-weight:bold;}
+  .btn.red{background:var(--r);}
+  .btn.gray{background:#999;}
+  .btn.sm{padding:12rpx 30rpx;display:inline-block;margin:6rpx;font-size:26rpx;}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:16rpx 0;border-bottom:1rpx solid #f0f0f0;}
+  .tag{padding:6rpx 16rpx;border-radius:20rpx;font-size:22rpx;}
+  .tag.ok{background:#e8f8e8;color:var(--g);}
+  .tag.wait{background:#fff3e0;color:var(--o);}
+  .tag.no{background:#ffebee;color:var(--r);}
+  .muted{color:#999;font-size:25rpx;}
+  .big{font-size:44rpx;font-weight:bold;color:var(--g);}
+  .imgs{display:flex;justify-content: center;align-items: center;flex-wrap:wrap;gap:12rpx;margin:16rpx 0;}
+  .imgs img{width:150rpx;height:150rpx;border-radius:10rpx;object-fit:cover;}
+  .add{width:150rpx;height:150rpx;border:2rpx dashed #ccc;border-radius:10rpx;display:flex;align-items:center;justify-content:center;font-size:60rpx;color:#bbb;}
+  .stat{display:flex;text-align:center;}
+  .stat>div{flex:1;}
+  .stat .n{font-size:40rpx;font-weight:bold;color:var(--g);}
+  .stat .l{font-size:24rpx;color:#999;}
+  /* tabbar */
+  .tabbar{position:fixed;bottom:0;left:0;right:0;height:110rpx;background:#fff;border-top:1rpx solid #eee;display:flex;z-index:20;}
+  .tabbar div{flex:1;text-align:center;padding:14rpx 0;font-size:22rpx;color:#888;}
+  .tabbar div .ic{font-size:42rpx;display:block;}
+  .tabbar div.on{color:var(--g);}
+  .medal{color:#ff6b00;font-weight:bold;}
+  .pod{display:flex;align-items:flex-end;justify-content:center;gap:20rpx;margin:20rpx 0 30rpx;}
+  .pod .p{text-align:center;}
+  .pod .av{width:90rpx;height:90rpx;border-radius:50%;background:#eee;display:flex;align-items:center;justify-content:center;font-size:40rpx;margin:0 auto;}
+  .rule{font-size:25rpx;color:#666;line-height:1.7;}
+  .empty{text-align:center;color:#bbb;padding:60rpx 0;}
+  .hint{background:#fff8e1;border:1rpx solid #ffe082;border-radius:12rpx;padding:20rpx;margin:24rpx;font-size:24rpx;color:#795548;}
+  .prize{text-align:center;}
+  .prize img{width:200rpx;height:200rpx;border-radius:12rpx;object-fit:cover;background:#f0f0f0;}
+  .admintab{display:flex;background:#fff;border-radius:12rpx;overflow:hidden;margin:24rpx;}
+  .admintab div{flex:1;text-align:center;padding:22rpx;font-size:26rpx;color:#666;}
+  .admintab div.on{color:var(--g);border-bottom:4rpx solid var(--g);font-weight:bold;}
+  .thumb{width:120rpx;height:120rpx;border-radius:8rpx;object-fit:cover;margin:4rpx;}
 </style>
 </head>
 <body>
+<div class="wrap">
 
-<div id="page-home" class="page active">
-  <div class="header-bar">
-    <h2 style="margin:0;">志愿者积分系统</h2>
-    <div class="muted" style="color:#e0e0e0;" id="home-status">未认证</div>
-  </div>
+<!-- ================= 首页/上传 ================= -->
+<div class="page on" id="p-upload">
+  <div class="bar">📸 上传服务记录</div>
+  <div id="volBox"></div>
   <div class="card">
-    <div class="flex-btw"><span>我的积分</span><strong id="home-pts" style="color:var(--main);font-size:24px;">0</strong></div>
-    <div class="muted" id="home-name"></div>
-  </div>
-  <div class="card">
-    <h3>快速操作</h3>
-    <div class="btn" onclick="showPage('upload')">📷 上传服务记录</div>
-    <div class="btn btn-secondary" style="margin-top:10px;" onclick="showPage('mall')">🎁 积分商城</div>
-  </div>
-</div>
-
-<div id="page-upload" class="page">
-  <div class="card">
-    <h3>上传服务记录</h3>
-    <input id="u-title" placeholder="服务内容（如：社区清扫）">
-    <textarea id="u-desc" placeholder="详细描述（选填）"></textarea>
-    <input id="u-hours" type="number" placeholder="服务时长（小时）">
-    <input type="file" id="u-img" accept="image/*" capture="camera">
-    <div class="muted">图片将压缩至200KB内，建议横拍</div>
+    <input placeholder="活动名称 *" id="f_name">
+    <input placeholder="服务时长（小时）*" id="f_hours" type="number" step="0.5">
+    <input placeholder="服务日期 *" id="f_date" type="date">
+    <select id="f_cat">
+      <option>社区服务</option><option>环保公益</option><option>支教助学</option>
+      <option>敬老助残</option><option>疫情防控</option><option>其他</option>
+    </select>
+    <div style="margin:14rpx 0;font-weight:bold;">上传凭证图片</div>
+    <div class="imgs" id="imgBox">
+      <label class="add">+<input type="file" accept="image/*" capture="environment" multiple style="display:none" id="f_img"></label>
+    </div>
+    <div class="muted">图片会被压缩存入本地，作为审核凭证</div>
+    <div class="card" style="background:#f0faf3;margin:20rpx 0;">
+      预计积分：<span class="big" id="preview">0</span> 分
+      <div class="muted">审核通过后到账</div>
+    </div>
     <div class="btn" onclick="submitRecord()">提交审核</div>
   </div>
   <div class="card">
-    <h3>我的记录</h3>
-    <div id="my-records"></div>
+    <div style="font-weight:bold;margin-bottom:10rpx;">📖 积分规则</div>
+    <div class="rule">
+      • 每 1 小时 = 10 分<br>
+      • 单次满 4 小时额外 +5 分<br>
+      • 单次满 8 小时额外 +15 分<br>
+      • 每上传 1 张图 +2 分（最多算 5 张）<br>
+      • 提交后需管理员审核通过才累计积分
+    </div>
   </div>
 </div>
 
-<div id="page-mall" class="page">
-  <div class="card" style="background:var(--main);color:#fff;">
-    <div>可用积分：<strong id="mall-pts" style="font-size:24px;">0</strong></div>
-  </div>
-  <div id="mall-list"></div>
+<!-- ================= 排行 ================= -->
+<div class="page" id="p-rank">
+  <div class="bar">🏆 积分排行榜</div>
+  <div class="pod" id="pod"></div>
+  <div class="card" id="rankList"></div>
 </div>
 
-<div id="page-me" class="page">
+<!-- ================= 记录 ================= -->
+<div class="page" id="p-rec">
+  <div class="bar">📋 我的记录</div>
+  <div id="recList"></div>
+</div>
+
+<!-- ================= 商城 ================= -->
+<div class="page" id="p-mall">
+  <div class="bar">🎁 积分商城</div>
+  <div style="background:var(--g);color:#fff;padding:30rpx;text-align:center;font-size:36rpx;font-weight:bold;">
+    💰 可用积分：<span id="myPts">0</span>
+  </div>
+  <div id="adminPrizeMgr"></div>
+  <div id="prizeList"></div>
   <div class="card">
-    <h3>个人中心</h3>
-    <div id="me-info"></div>
-    <div class="btn btn-secondary" onclick="applyVol()">申请认证志愿者</div>
-    <div class="btn btn-secondary" style="margin-top:10px;" onclick="showPage('rank')">🏆 排行榜</div>
+    <div style="font-weight:bold;margin-bottom:10rpx;">🧾 我的兑换</div>
+    <div id="myOrders"></div>
+  </div>
+</div>
+
+<!-- ================= 我的 ================= -->
+<div class="page" id="p-me">
+  <div class="bar">👤 我的</div>
+  <div class="card">
+    <div id="meBox"></div>
+    <div class="stat" style="margin-top:20rpx;">
+      <div><div class="n" id="s_pts">0</div><div class="l">可用积分</div></div>
+      <div><div class="n" id="s_hrs">0</div><div class="l">服务时长</div></div>
+      <div><div class="n" id="s_cnt">0</div><div class="l">服务次数</div></div>
+    </div>
   </div>
   <div class="card">
-    <h3>数据同步（两台手机）</h3>
-    <div class="muted">手机A导出 → 复制文本 → 手机B导入</div>
-    <div class="btn btn-secondary" onclick="exportData()">导出数据</div>
-    <textarea id="import-data" placeholder="在此粘贴导出的数据" style="margin-top:10px;"></textarea>
-    <div class="btn btn-secondary" onclick="importData()">导入数据</div>
-    <div class="export-box" id="export-box" style="display:none;"></div>
+    <div style="font-weight:bold;margin-bottom:10rpx;">志愿者身份</div>
+    <div id="idBox"></div>
   </div>
-  <div class="card" id="admin-panel" style="display:none;">
-    <h3>管理后台</h3>
-    <div class="btn btn-secondary" onclick="showPage('admin-app')">审核认证</div>
-    <div class="btn btn-secondary" style="margin-top:10px;" onclick="showPage('admin-rec')">审核记录</div>
+  <div class="card">
+    <div class="btn gray" onclick="clearMe()">清空本机数据</div>
+    <div class="muted" style="margin-top:16rpx;text-align:center;">
+    </div>
   </div>
 </div>
 
-<div id="page-rank" class="page">
-  <div class="card"><h3>积分排行榜</h3></div>
-  <div id="rank-list"></div>
+<!-- ================= 申请页 ================= -->
+<div class="page" id="p-apply">
+  <div class="bar">📝 志愿者申请</div>
+  <div class="card">
+    <div id="applyStatus"></div>
+    <div id="applyForm">
+      <div class="muted" style="margin-bottom:16rpx;">填写信息，管理员审核通过后即可上传服务记录</div>
+      <input placeholder="姓名 *" id="a_name">
+      <input placeholder="手机号 *" id="a_phone" type="number" maxlength="11">
+      <input placeholder="身份证号 *" id="a_id">
+      <input placeholder="所属团队（选填）" id="a_team">
+      <textarea placeholder="个人简介/特长（选填）" id="a_intro"></textarea>
+      <div class="btn" onclick="submitApply()">提交申请</div>
+    </div>
+  </div>
 </div>
 
-<div id="page-admin-app" class="page">
-  <div class="card"><h3>认证审核</h3></div>
-  <div id="admin-app-list"></div>
+<!-- ================= 管理后台 ================= -->
+<div class="page" id="p-admin">
+  <div class="bar">🛠 管理后台</div>
+  <div class="admintab">
+    <div class="on" data-t="rec" onclick="adminTab('rec',this)">记录审核</div>
+    <div data-t="app" onclick="adminTab('app',this)">志愿者申请</div>
+    <div data-t="prize" onclick="adminTab('prize',this)">奖品管理</div>
+    <div data-t="order" onclick="adminTab('order',this)">兑换订单</div>
+  </div>
+  <div id="adminBody"></div>
 </div>
 
-<div id="page-admin-rec" class="page">
-  <div class="card"><h3>记录审核</h3></div>
-  <div id="admin-rec-list"></div>
+<!-- tabbar -->
+<div class="tabbar">
+  <div class="on" data-p="upload" onclick="go('upload',this)"><span class="ic">📸</span>上传</div>
+  <div data-p="rank" onclick="go('rank',this)"><span class="ic">🏆</span>排行</div>
+  <div data-p="rec" onclick="go('rec',this)"><span class="ic">📋</span>记录</div>
+  <div data-p="mall" onclick="go('mall',this)"><span class="ic">🎁</span>商城</div>
+  <div data-p="me" onclick="go('me',this)"><span class="ic">👤</span>我的</div>
 </div>
 
-<div class="nav">
-  <div class="active" onclick="showPage('home')">首页</div>
-  <div onclick="showPage('upload')">上传</div>
-  <div onclick="showPage('mall')">商城</div>
-  <div onclick="showPage('rank')">排行</div>
-  <div onclick="showPage('me')">我的</div>
 </div>
 
 <script>
-const DB_KEY = 'volunteer_db_v1';
-let DB = { users: {}, records: {}, prizes: {}, orders: {}, me: null };
-
-function init() {
-  const raw = localStorage.getItem(DB_KEY);
-  if (raw) DB = JSON.parse(raw);
-  if (!DB.prizes || Object.keys(DB.prizes).length === 0) {
-    DB.prizes = {
-      'p1': { name: '定制帆布袋', points: 50, stock: 20 },
-      'p2': { name: '保温杯', points: 100, stock: 10 },
-      'p3': { name: '荣誉证书', points: 200, stock: -1 }
-    };
-  }
-  save();
-  renderAll();
+/* ============ 数据层（localStorage） ============ */
+const KEY='vol_h5_v1';
+const RULE={perHour:10,bonus4h:5,bonus8h:15,perImage:2,maxImages:5};
+let DB=load();
+function load(){
+  try{return JSON.parse(localStorage.getItem(KEY))||seed();}
+  catch(e){return seed();}
 }
+function seed(){
+  const d={records:[],applications:[],prizes:[
+    {id:'p1',name:'定制帆布袋',points:50,stock:20,img:'',status:'on'},
+    {id:'p2',name:'保温杯',points:120,stock:10,img:'',status:'on'},
+    {id:'p3',name:'志愿证书',points:200,stock:-1,img:'',status:'on'}
+  ],orders:[],me:{name:'',phone:'',team:'',role:'',appStatus:''}};
+  localStorage.setItem(KEY,JSON.stringify(d));return d;
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(DB));}
+function calcPts(h,imgN){
+  let p=h*RULE.perHour;
+  if(h>=8)p+=RULE.bonus8h;else if(h>=4)p+=RULE.bonus4h;
+  p+=Math.min(imgN,RULE.maxImages)*RULE.perImage;
+  return Math.round(p*10)/10;
+}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
 
-function save() { localStorage.setItem(DB_KEY, JSON.stringify(DB)); }
-
-function showPage(id) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.getElementById('page-' + id).classList.add('active');
-  document.querySelectorAll('.nav div').forEach((d, i) => {
-    const map = ['home','upload','mall','rank','me'];
-    d.classList.toggle('active', map[i] === id);
+/* ============ 图片压缩 ============ */
+let imgStore=[];
+function handleImgs(files){
+  let done=0;const arr=[];
+  [...files].slice(0,9).forEach(f=>{
+    const r=new FileReader();
+    r.onload=e=>{compress(e.target.result,d=>{arr.push(d);done++;if(done===[...files].slice(0,9).length){imgStore=imgStore.concat(arr).slice(0,9);renderImgs();calcPreview();}});};
+    r.readAsDataURL(f);
   });
-  renderAll();
 }
-
-function getMe() {
-  if (!DB.me) {
-    DB.me = { id: 'u' + Date.now(), name: '访客', pts: 0, certified: false };
-    save();
-  }
-  return DB.me;
-}
-
-function getUser(uid) { return DB.users[uid] || DB.me; }
-
-function applyVol() {
-  const me = getMe();
-  const name = prompt('请输入真实姓名', me.name);
-  if (!name) return;
-  me.name = name;
-  DB.users[me.id] = { ...me, appStatus: 'pending' };
-  save();
-  alert('申请已提交，请管理员审核');
-  renderAll();
-}
-
-function submitRecord() {
-  const me = getMe();
-  if (!me.certified && !(DB.users[me.id] && DB.users[me.id].appStatus === 'pass')) {
-    alert('需先申请认证志愿者'); return;
-  }
-  const title = document.getElementById('u-title').value;
-  const desc = document.getElementById('u-desc').value;
-  const hours = parseFloat(document.getElementById('u-hours').value) || 0;
-  if (!title || hours <= 0) { alert('请填写内容和时长'); return; }
-  
-  const file = document.getElementById('u-img').files[0];
-  const doSave = (imgBase) => {
-    const rid = 'r' + Date.now();
-    DB.records[rid] = {
-      id: rid, uid: me.id, title, desc, hours,
-      img: imgBase, status: 'pending', time: Date.now(),
-      pts: Math.floor(hours * 10)
-    };
-    save();
-    alert('提交成功，等待审核');
-    document.getElementById('u-title').value = '';
-    document.getElementById('u-desc').value = '';
-    document.getElementById('u-hours').value = '';
-    document.getElementById('u-img').value = '';
-    renderAll();
+function compress(src,cb){
+  const im=new Image();
+  im.onload=()=>{
+    const m=800,w=im.width,h=im.height,sc=Math.min(1,m/Math.max(w,h));
+    const c=document.createElement('canvas');c.width=w*sc;c.height=h*sc;
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    cb(c.toDataURL('image/jpeg',0.7));
   };
+  im.src=src;
+}
+function renderImgs(){
+  const box=document.getElementById('imgBox');
+  box.querySelectorAll('.im').forEach(n=>n.remove());
+  imgStore.forEach((src,i)=>{
+    const w=document.createElement('div');w.className='im';w.style.cssText='position:relative;display:inline-block;margin:5px;';
+    w.innerHTML=`<img src="${src}" style="width:80px;height:80px;object-fit:cover;border-radius:6px;"><span onclick="delImg(${i})" style="position:absolute;top:-8px;right:-8px;background:#e64340;color:#fff;width:20px;height:20px;border-radius:50%;font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:10;">×</span>`;
+    box.appendChild(w);
+  });
+}
+function delImg(i){imgStore.splice(i,1);renderImgs();calcPreview();}
+function calcPreview(){
+  const h=parseFloat(document.getElementById('f_hours').value)||0;
+  document.getElementById('preview').textContent=calcPts(h,imgStore.length);
+}
+document.getElementById('f_img').addEventListener('change', function(e){
+  handleImgs(e.target.files);
+});
+/* ============ 提交记录 ============ */
+function submitRecord(){
+  if(DB.me.role!=='volunteer'){alert('请先申请成为志愿者');showApply();return;}
+  const name=document.getElementById('f_name').value.trim();
+  const h=parseFloat(document.getElementById('f_hours').value);
+  const date=document.getElementById('f_date').value;
+  const cat=document.getElementById('f_cat').value;
+  if(!name||!h||!date){alert('请填写活动名称、时长和日期');return;}
+  DB.records.unshift({id:uid(),name,hours:h,date,cat,imgs:[...imgStore],pts:calcPts(h,imgStore.length),status:'pending',reason:'',time:Date.now()});
+  save();imgStore=[];renderImgs();calcPreview();
+  document.getElementById('f_name').value='';document.getElementById('f_hours').value='';document.getElementById('f_date').value='';
+  alert('提交成功，等待管理员审核');go('rec',document.querySelector('[data-p=rec]'));
+}
 
-  if (file) {
-    const reader = new FileReader();
-    reader.onload = e => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const maxW = 800;
-        const scale = Math.min(1, maxW / img.width);
-        canvas.width = img.width * scale;
-        canvas.height = img.height * scale;
-        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        doSave(canvas.toDataURL('image/jpeg', 0.7));
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  } else {
-    doSave(null);
+/* ============ 申请 ============ */
+function showApply(){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));document.getElementById('p-apply').classList.add('on');renderApply();}
+function renderApply(){
+  const s=DB.me.appStatus||'';
+  const st=document.getElementById('applyStatus'),fm=document.getElementById('applyForm');
+  if(s==='approved'){st.innerHTML='<div style="text-align:center;padding:30rpx;"><div style="font-size:70rpx;">✅</div><div style="font-weight:bold;margin:10rpx;">已是注册志愿者</div><div class="muted">可以上传服务记录啦</div></div>';fm.style.display='none';}
+  else if(s==='pending'){st.innerHTML='<div style="text-align:center;padding:30rpx;"><div style="font-size:70rpx;">⏳</div><div style="font-weight:bold;margin:10rpx;">审核中</div><div class="muted">管理员1-3个工作日内审核</div></div>';fm.style.display='none';}
+  else if(s==='rejected'){st.innerHTML=`<div style="text-align:center;padding:20rpx;"><div style="font-size:60rpx;">❌</div><div style="font-weight:bold;margin:10rpx;">未通过</div><div style="color:var(--r);">原因：${DB.me.rejectReason||'信息不完整'}</div><div class="muted">请修改后重新提交</div></div>`;fm.style.display='block';}
+  else{st.innerHTML='';fm.style.display='block';}
+}
+function submitApply(){
+  const name=document.getElementById('a_name').value.trim();
+  const phone=document.getElementById('a_phone').value.trim();
+  const id=document.getElementById('a_id').value.trim();
+  if(!name||!phone||!id){alert('请填写姓名、手机号、身份证号');return;}
+  if(!/^1\d{10}$/.test(phone)){alert('手机号格式不对');return;}
+  DB.me.name=name;DB.me.phone=phone;DB.me.team=document.getElementById('a_team').value.trim();
+  DB.applications.unshift({id:uid(),name,phone,idCard:id,team:DB.me.team,intro:document.getElementById('a_intro').value.trim(),status:'pending',reason:'',time:Date.now()});
+  DB.me.appStatus='pending';save();
+  alert('提交成功，等待审核');go('me',document.querySelector('[data-p=me]'));
+}
+
+/* ============ 我的 ============ */
+function renderMe(){
+  document.getElementById('meBox').innerHTML=DB.me.name?`<div style="font-weight:bold;font-size:34rpx;">${DB.me.name}</div><div class="muted">${DB.me.team||'个人志愿者'}</div>`:`<div class="muted">未设置</div>`;
+  const s=myStat();
+  document.getElementById('s_pts').textContent=s.pts;
+  document.getElementById('s_hrs').textContent=s.hrs;
+  document.getElementById('s_cnt').textContent=s.cnt;
+  const idb=document.getElementById('idBox');
+  if(DB.me.role==='volunteer'||DB.me.appStatus==='approved'){idb.innerHTML='<span class="tag ok">已认证志愿者</span>';}
+  else if(DB.me.appStatus==='pending'){idb.innerHTML='<span class="tag wait">审核中</span> <span class="btn sm gray" onclick="showApply()">查看</span>';}
+  else if(DB.me.appStatus==='rejected'){idb.innerHTML='<span class="tag no">未通过</span> <span class="btn sm" onclick="showApply()">重新申请</span>';}
+  else{idb.innerHTML='<span class="muted">还未申请</span> <span class="btn sm" onclick="showApply()">去申请 →</span>';}
+  // 管理员入口
+  if(DB.me.role==='admin'){
+    idb.innerHTML+=' <span class="btn sm red" onclick="go(\'admin\')">管理后台</span>';
   }
 }
+function myStat(){
+  const ap=DB.records.filter(r=>r.status==='approved');
+  let pts=0,hrs=0;ap.forEach(r=>{pts+=r.pts;hrs+=r.hours;});
+  const used=DB.orders.filter(o=>o.status!=='cancelled').reduce((a,o)=>a+o.pts,0);
+  return{pts:Math.round((pts-used)*10)/10,hrs,cnt:ap.length,total:pts};
+}
+function clearMe(){if(confirm('确定清空本机所有数据？')){localStorage.removeItem(KEY);DB=seed();location.reload();}}
 
-function approveApp(uid, pass) {
-  if (!DB.users[uid]) return;
-  DB.users[uid].appStatus = pass ? 'pass' : 'reject';
-  DB.users[uid].certified = pass;
-  if (pass && DB.me.id === uid) DB.me.certified = true;
-  save(); renderAll();
+/* ============ 记录 ============ */
+function renderRec(){
+  const box=document.getElementById('recList');
+  if(!DB.records.length){box.innerHTML='<div class="empty">还没有记录，去上传吧</div>';return;}
+  box.innerHTML=DB.records.map(r=>`
+    <div class="card">
+      <div class="row" style="border:none;">
+        <b>${r.name}</b>
+        <span class="tag ${r.status==='approved'?'ok':r.status==='rejected'?'no':'wait'}">${r.status==='approved'?'已通过':r.status==='rejected'?'已驳回':'待审核'}</span>
+      </div>
+      <div class="muted">${r.date} · ${r.hours}h · ${r.cat}</div>
+      <div style="color:var(--g);font-weight:bold;margin:8rpx 0;">${r.pts} 分</div>
+      ${r.imgs.length?`<div class="imgs">${r.imgs.map(i=`<img src="${i}" class="thumb" onclick="viewImg('${i}')">`).join('')}</div>`:''}
+      ${r.reason?`<div style="color:var(--r);font-size:25rpx;">驳回原因：${r.reason}</div>`:''}
+      ${r.status==='pending'?`<div class="btn sm gray" onclick="delRec('${r.id}')">删除</div>`:''}
+    </div>`).join('');
+}
+function delRec(id){if(confirm('删除这条记录？')){DB.records=DB.records.filter(r=>r.id!==id);save();renderRec();}}
+function viewImg(src){const d=document.createElement('div');d.style='position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:99;display:flex;align-items:center;justify-content:center;';d.innerHTML=`<img src="${src}" style="max-width:90%;max-height:90%;">`;d.onclick=()=>d.remove();document.body.appendChild(d);}
+
+/* ============ 排行 ============ */
+function renderRank(){
+  const map={};
+  DB.records.filter(r=>r.status==='approved').forEach(r=>{const k=r.uname||'我';if(!map[k])map[k]={name:k,pts:0};map[k].pts+=r.pts;});
+  // 加入本机志愿者
+  if(DB.me.name&&(DB.me.role==='volunteer'||DB.me.appStatus==='approved')){if(!map[DB.me.name])map[DB.me.name]={name:DB.me.name,pts:0};map[DB.me.name].pts+=myStat().total;}
+  let list=Object.values(map).sort((a,b)=>b.pts-a.pts);
+  const pod=document.getElementById('pod');
+  const order=[1,0,2];
+  pod.innerHTML=list.slice(0,3).map((x,i)=>{
+    const r=order[i];
+    return `<div class="p"><div class="av">${['🥈','🥇','🥉'][i]}</div><div style="font-size:24rpx;">${x.name}</div><div style="color:var(--g);font-weight:bold;">${x.pts}</div></div>`;
+  }).join('')||'<div class="muted">暂无数据</div>';
+  document.getElementById('rankList').innerHTML=list.length?list.map((x,i)=>`
+    <div class="row"><span class="${i<3?'medal':''}" style="width:60rpx;">${i+1}</span><span style="flex:1">${x.name}</span><b style="color:var(--g)">${x.pts}分</b></div>`).join(''):'<div class="empty">暂无排行数据</div>';
 }
 
-function approveRec(rid, pass) {
-  const r = DB.records[rid]; if (!r) return;
-  r.status = pass ? 'pass' : 'reject';
-  if (pass) {
-    const u = DB.users[r.uid] || (r.uid === DB.me.id ? DB.me : null);
-    if (u) { u.pts = (u.pts || 0) + r.pts; if (r.uid === DB.me.id) DB.me.pts = u.pts; }
+/* ============ 商城 ============ */
+function renderMall(){
+  document.getElementById('myPts').textContent=myStat().pts;
+  const box=document.getElementById('prizeList');
+  box.innerHTML=DB.prizes.filter(p=>p.status!=='off').map(p=>`
+    <div class="card prize">
+      ${p.img?`<img src="${p.img}">`:'<div style="width:200rpx;height:200rpx;border-radius:12rpx;background:#f0f0f0;display:flex;align-items:center;justify-content:center;font-size:60rpx;">🎁</div>'}
+      <div style="font-weight:bold;margin:14rpx 0;">${p.name}</div>
+      <div class="muted" style="margin-bottom:12rpx;">${p.points} 分 · 库存${p.stock===-1?'不限':p.stock}</div>
+      <div class="btn sm" onclick="doExchange('${p.id}')">兑换</div>
+    </div>`).join('')||'<div class="empty">暂无奖品</div>';
+  // 我的订单
+  const ob=document.getElementById('myOrders');
+  const mine=DB.orders.slice(0,10);
+  ob.innerHTML=mine.length?mine.map(o=>`<div class="row"><span>${o.pname} · ${o.pts}分</span><span class="tag ${o.status==='completed'?'ok':o.status==='cancelled'?'no':'wait'}">${o.status==='completed'?'已完成':o.status==='cancelled'?'已取消':'待发货'}</span></div>`).join(''):'<div class="muted">暂无兑换</div>';
+}
+function doExchange(pid){
+  const p=DB.prizes.find(x=>x.id===pid);
+  if(myStat().pts<p.points){alert('积分不足');return;}
+  if(p.stock!==-1&&p.stock<1){alert('库存不足');return;}
+  if(!confirm(`确认用 ${p.points} 分兑换「${p.name}」？`))return;
+  if(p.stock!==-1)p.stock--;
+  DB.orders.unshift({id:uid(),pid,pname:p.name,pts:p.points,status:'pending',time:Date.now()});
+  save();renderMall();alert('兑换成功，等待发放');
+}
+
+/* ============ 管理后台 ============ */
+function enterAdmin(){
+  if(DB.me.role==='admin'){go('admin');return;}
+  const c=prompt('请输入管理密码：');
+  if(c==='admin888'){DB.me.role='admin';save();go('admin');}
+  else if(c!==null){alert('密码错误');}
+}
+function adminTab(t,el){
+  document.querySelectorAll('.admintab div').forEach(d=>d.classList.remove('on'));el.classList.add('on');
+  const b=document.getElementById('adminBody');
+  if(t==='rec'){
+    b.innerHTML='<div class="btn sm" onclick="approveAll()">一键全部通过</div>'+DB.records.map(r=>`
+      <div class="card">
+        <b>${r.uname||'志愿者'} · ${r.name}</b>
+        <div class="muted">${r.date} · ${r.hours}h · ${r.pts}分</div>
+        ${r.imgs.length?`<div class="imgs">${r.imgs.map(i=>`<img src="${i}" class="thumb" onclick="viewImg('${i}')">`).join('')}</div>`:'<div class="muted">无图片</div>'}
+        <span class="tag ${r.status==='approved'?'ok':r.status==='rejected'?'no':'wait'}">${r.status==='approved'?'已通过':r.status==='rejected'?'已驳回':'待审核'}</span>
+        ${r.status==='pending'?`<div><div class="btn sm" onclick="appr('${r.id}')">通过</div><div class="btn sm red" onclick="rej('${r.id}')">驳回</div></div>`:''}
+      </div>`).join('')||'<div class="empty">暂无记录</div>';
+  }else if(t==='app'){
+    b.innerHTML=DB.applications.map(a=>`
+      <div class="card">
+        <b>${a.name}</b> <span class="muted">${a.phone}</span>
+        <div class="muted">身份证：${a.idCard}</div>
+        <div class="muted">团队：${a.team||'无'} · 简介：${a.intro||'无'}</div>
+        <span class="tag ${a.status==='approved'?'ok':a.status==='rejected'?'no':'wait'}">${a.status==='approved'?'已通过':a.status==='rejected'?'已驳回':'待审核'}</span>
+        ${a.status==='pending'?`<div><div class="btn sm" onclick="apprApp('${a.id}')">通过</div><div class="btn sm red" onclick="rejApp('${a.id}')">驳回</div></div>`:''}
+      </div>`).join('')||'<div class="empty">暂无申请</div>';
+  }else if(t==='prize'){
+    b.innerHTML=`<div class="card">
+        <div style="font-weight:bold;margin-bottom:10rpx;">新增奖品</div>
+        <input placeholder="名称" id="np_name"><input placeholder="所需积分" id="np_pts" type="number"><input placeholder="库存(-1不限)" id="np_stock" type="number" value="10">
+        <div class="btn sm" onclick="addPrize()">添加</div>
+      </div>`+
+      DB.prizes.map(p=>`
+      <div class="card row">
+        <div><b>${p.name}</b> <div class="muted">${p.points}分 · 库存${p.stock===-1?'不限':p.stock}</div></div>
+        <div><div class="btn sm gray" onclick="delPrize('${p.id}')">删除</div></div>
+      </div>`).join('');
+  }else if(t==='order'){
+    b.innerHTML=DB.orders.map(o=>`
+      <div class="card row">
+        <div><b>${o.pname}</b> <div class="muted">${o.pts}分</div></div>
+        <div>
+          ${o.status==='pending'?`<div class="btn sm" onclick="doneOrder('${o.id}')">完成</div><div class="btn sm red" onclick="cancelOrder('${o.id}')">取消退款</div>`:''}
+          <span class="tag ${o.status==='completed'?'ok':o.status==='cancelled'?'no':'wait'}">${o.status==='completed'?'已完成':o.status==='cancelled'?'已取消':'待发货'}</span>
+        </div>
+      </div>`).join('')||'<div class="empty">暂无订单</div>';
   }
-  save(); renderAll();
 }
+function appr(id){const r=DB.records.find(x=>x.id===id);r.status='approved';r.uname=DB.me.name||'志愿者';save();adminTab('rec',document.querySelector('.admintab div'));}
+function rej(id){const rs=prompt('驳回原因：');if(rs!==null){const r=DB.records.find(x=>x.id===id);r.status='rejected';r.reason=rs;save();adminTab('rec',document.querySelector('.admintab div'));}}
+function approveAll(){if(confirm('通过所有待审核记录？')){DB.records.forEach(r=>{if(r.status==='pending'){r.status='approved';r.uname='志愿者';}});save();adminTab('rec',document.querySelector('.admintab div'));}}
+function apprApp(id){const a=DB.applications.find(x=>x.id===id);a.status='approved';save();adminTab('app',document.querySelector('[data-t=app]'));}
+function rejApp(id){const rs=prompt('驳回原因：');if(rs!==null){const a=DB.applications.find(x=>x.id===id);a.status='rejected';a.reason=rs;save();adminTab('app',document.querySelector('[data-t=app]'));}}
+function addPrize(){const n=np_name.value.trim(),p=parseInt(np_pts.value),s=parseInt(np_stock.value);if(!n||!p){alert('填写名称和积分');return;}DB.prizes.push({id:uid(),name:n,points:p,stock:s,img:'',status:'on'});save();adminTab('prize',document.querySelector('[data-t=prize]'));}
+function delPrize(id){if(confirm('删除奖品？')){DB.prizes=DB.prizes.filter(p=>p.id!==id);save();adminTab('prize',document.querySelector('[data-t=prize]'));}}
+function doneOrder(id){DB.orders.find(o=>o.id===id).status='completed';save();adminTab('order',document.querySelector('[data-t=order]'));}
+function cancelOrder(id){if(confirm('取消并退还积分？')){DB.orders.find(o=>o.id===id).status='cancelled';save();adminTab('order',document.querySelector('[data-t=order]'));}}
 
-function exchange(pid) {
-  const me = getMe();
-  const p = DB.prizes[pid];
-  if (!p) return;
-  if (me.pts < p.points) { alert('积分不足'); return; }
-  if (p.stock > 0) p.stock--;
-  me.pts -= p.points;
-  DB.me.pts = me.pts;
-  const oid = 'o' + Date.now();
-  DB.orders[oid] = { id: oid, uid: me.id, pid, pname: p.name, pts: p.points, time: Date.now(), status: 'done' };
-  save(); alert('兑换成功！'); renderAll();
+/* ============ 导航 ============ */
+function go(p,el){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
+  document.getElementById('p-'+p).classList.add('on');
+  document.querySelectorAll('.tabbar div').forEach(d=>d.classList.remove('on'));
+  if(el)el.classList.add('on');
+  if(p==='rank')renderRank();
+  if(p==='rec')renderRec();
+  if(p==='mall')renderMall();
+  if(p==='me')renderMe();
+  if(p==='upload'){document.getElementById('volBox').innerHTML=volTip();}
+  window.scrollTo(0,0);
 }
-
-function exportData() {
-  const txt = JSON.stringify(DB);
-  document.getElementById('export-box').style.display = 'block';
-  document.getElementById('export-box').innerText = txt;
-  navigator.clipboard.writeText(txt).then(() => alert('数据已复制，请粘贴到另一台手机导入'));
+function volTip(){
+  if(DB.me.role==='volunteer'||DB.me.appStatus==='approved')return '';
+  if(DB.me.appStatus==='pending')return '<div class="hint">⏳ 志愿者申请审核中，通过后即可上传记录</div>';
+  return '<div class="hint">👋 先申请成为志愿者，才能上传记录累计积分　<span class="btn sm" onclick="showApply()">去申请</span></div>';
 }
-
-function importData() {
-  const txt = document.getElementById('import-data').value;
-  try {
-    const d = JSON.parse(txt);
-    DB = d; save(); alert('导入成功！'); renderAll();
-  } catch (e) { alert('数据格式错误'); }
-}
-
-function renderAll() {
-  const me = getMe();
-  const isAdmin = me.id === Object.keys(DB.users)[0] || Object.keys(DB.users).length === 0;
-  
-  document.getElementById('home-status').innerText = me.certified ? '✅ 已认证' : '未认证';
-  document.getElementById('home-pts').innerText = me.pts || 0;
-  document.getElementById('home-name').innerText = me.name;
-  document.getElementById('mall-pts').innerText = me.pts || 0;
-  
-  document.getElementById('me-info').innerHTML = `<div>姓名：${me.name}</div><div>积分：${me.pts||0}</div><div>状态：${me.certified?'已认证':'未认证'}</div>`;
-  document.getElementById('admin-panel').style.display = isAdmin ? 'block' : 'none';
-
-  let myRec = Object.values(DB.records).filter(r => r.uid === me.id).sort((a,b)=>b.time-a.time);
-  document.getElementById('my-records').innerHTML = myRec.map(r => `<div style="border-bottom:1px solid #eee;padding:8px 0;">
-    <div class="flex-btw"><span>${r.title}</span><span class="tag tag-${r.status==='pass'?'pass':r.status==='reject'?'reject':'pending'}">${r.status}</span></div>
-    <div class="muted">${r.hours}h · ${r.pts}分 · ${new Date(r.time).toLocaleDateString()}</div>
-  </div>`).join('') || '<div class="muted">暂无记录</div>';
-
-  document.getElementById('mall-list').innerHTML = Object.entries(DB.prizes).map(([k,v]) => `<div class="card">
-    <div class="flex-btw"><strong>${v.name}</strong><span style="color:var(--main);">${v.points}分</span></div>
-    <div class="muted">库存${v.stock===-1?'不限':v.stock}</div>
-    <div class="btn btn-secondary" onclick="exchange('${k}')">兑换</div>
-  </div>`).join('');
-
-  let rank = Object.values(DB.users).sort((a,b)=>(b.pts||0)-(a.pts||0));
-  document.getElementById('rank-list').innerHTML = rank.map((u,i) => `<div class="card flex-btw">
-    <span>${i+1}. ${u.name}</span><strong style="color:var(--main);">${u.pts||0}分</strong>
-  </div>`).join('') || '<div class="card muted">暂无数据</div>';
-
-  if (isAdmin) {
-    let apps = Object.values(DB.users).filter(u => u.appStatus === 'pending');
-    document.getElementById('admin-app-list').innerHTML = apps.map(u => `<div class="card">
-      <div class="flex-btw"><span>${u.name}</span><span class="tag tag-pending">待审</span></div>
-      <div class="btn btn-secondary" onclick="approveApp('${u.id}',true)">通过</div>
-      <div class="btn btn-danger" onclick="approveApp('${u.id}',false)" style="margin-top:5px;">拒绝</div>
-    </div>`).join('') || '<div class="card muted">无待审</div>';
-
-    let recs = Object.values(DB.records).filter(r => r.status === 'pending').sort((a,b)=>b.time-a.time);
-    document.getElementById('admin-rec-list').innerHTML = recs.map(r => {
-      const u = DB.users[r.uid] || {};
-      return `<div class="card">
-        <div class="flex-btw"><span>${u.name||'未知'} - ${r.title}</span><span class="tag tag-pending">待审</span></div>
-        <div class="muted">${r.hours}h · 预计${r.pts}分</div>
-        ${r.img?`<img src="${r.img}" style="width:100%;max-height:150px;object-fit:cover;margin:5px 0;">`:''}
-        <div class="btn btn-secondary" onclick="approveRec('${r.id}',true)">通过</div>
-        <div class="btn btn-danger" onclick="approveRec('${r.id}',false)" style="margin-top:5px;">拒绝</div>
-      </div>`;
-    }).join('') || '<div class="card muted">无待审</div>';
-  }
-}
-
-init();
+document.getElementById('f_img').addEventListener('change',function(){handleImgs(this.files);this.value='';});
+document.getElementById('f_hours').addEventListener('input',calcPreview);
+// 长按"我的"标题进管理后台
+document.querySelector('[data-p=me]').addEventListener('dblclick',enterAdmin);
+document.getElementById('p-me').querySelector('.bar').onclick=()=>{if(DB.me.role==='admin')go('admin');};
+// 初始化
+document.getElementById('volBox').innerHTML=volTip();
 </script>
 </body>
 </html>
