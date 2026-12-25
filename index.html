@@ -432,6 +432,45 @@ function addPrize(){const n=np_name.value.trim(),p=parseInt(np_pts.value),s=pars
 function delPrize(id){if(confirm('删除奖品？')){DB.prizes=DB.prizes.filter(p=>p.id!==id);save();adminTab('prize',document.querySelector('[data-t=prize]'));}}
 function doneOrder(id){DB.orders.find(o=>o.id===id).status='completed';save();adminTab('order',document.querySelector('[data-t=order]'));}
 function cancelOrder(id){if(confirm('取消并退还积分？')){DB.orders.find(o=>o.id===id).status='cancelled';save();adminTab('order',document.querySelector('[data-t=order]'));}}
+function exportData(){
+  const blob=new Blob([JSON.stringify(DB)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vol_data_'+new Date().toISOString().slice(0,10)+'.json';a.click();
+}
+function exportApproved(){
+  const approvedApps=DB.applications.filter(function(a){return a.status==='approved';});
+  const approvedRecs=DB.records.filter(function(r){return r.status==='approved';});
+  const data={type:'approved_only',applications:approvedApps,records:approvedRecs,exportTime:Date.now()};
+  const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vol_approved_'+new Date().toISOString().slice(0,10)+'.json';a.click();
+  alert('已导出 '+approvedApps.length+' 条审核结果');
+}
+function handleImport(file){
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      const data=JSON.parse(e.target.result);
+      if(data.type==='approved_only'){
+        const myPhone=DB.me&&DB.me.phone;
+        if(myPhone){
+          const myApp=data.applications.find(function(a){return a.phone===myPhone;});
+          if(myApp){DB.me.appStatus='approved';alert('审核已通过！你现在是认证志愿者了');}
+          else{alert('未找到你的审核记录');}
+        }
+        if(data.records&&data.records.length){
+          DB.records=DB.records||[];
+          data.records.forEach(function(r){if(!DB.records.find(function(x){return x.id===r.id;})){DB.records.push(r);}});
+        }
+      }else{
+        if(data.me)DB.me=Object.assign(DB.me||{},data.me);
+        if(data.records){DB.records=DB.records||[];data.records.forEach(function(r){if(!DB.records.find(function(x){return x.id===r.id;})){DB.records.push(r);}});}
+      }
+      save();renderMe();go('me');
+    }catch(err){alert('导入失败：文件格式不对');}
+  };
+  reader.readAsText(file);
+}
+
 
 /* ============ 导航 ============ */
 function go(p,el){
